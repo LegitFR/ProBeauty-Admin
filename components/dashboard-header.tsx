@@ -25,6 +25,7 @@ import {
 } from "./ui/dropdown-menu";
 import { ProfileModal } from "./profile-modal";
 import { useAuth } from "@/lib/context/AuthContext";
+import { GoogleTranslateSwitcher } from "@/components/google-translate-switcher";
 
 interface DashboardHeaderProps {
   isDark: boolean;
@@ -65,6 +66,7 @@ export function DashboardHeader({
         </div>
 
         <div className="flex items-center gap-1 sm:gap-1.5 md:gap-2 lg:gap-3 flex-shrink-0">
+          <GoogleTranslateSwitcher variant="inline" />
           <Button
             variant="ghost"
             size="icon"

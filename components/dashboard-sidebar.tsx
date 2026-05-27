@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -23,6 +22,7 @@ import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { cn } from "./ui/utils";
 import { BookingAPI } from "@/lib/services";
+import { TranslatedLink } from "@/components/translated-link";
 
 interface SidebarItem {
   id: string;
@@ -201,7 +201,7 @@ export function DashboardSidebar({
               (item.href === "/dashboard" && pathname === "/dashboard");
             const badgeCount = getBadgeCount(item.badgeType);
             return (
-              <Link key={item.id} href={item.href}>
+              <TranslatedLink key={item.id} href={item.href}>
                 <Button
                   variant={isActive ? "default" : "ghost"}
                   className={cn(
@@ -234,7 +234,7 @@ export function DashboardSidebar({
                     </>
                   )}
                 </Button>
-              </Link>
+              </TranslatedLink>
             );
           })}
         </nav>

@@ -112,7 +112,10 @@ export function CustomerManagement() {
   >();
 
   bookings.forEach((booking) => {
-    const userId = booking.user.id;
+    const userId = booking.user?.id;
+    if (!userId) {
+      return;
+    }
     if (!userMap.has(userId)) {
       userMap.set(userId, {
         user: booking.user,
@@ -125,10 +128,10 @@ export function CustomerManagement() {
   // Transform API users to local format
   const transformedCustomers: Customer[] = Array.from(userMap.values()).map(
     ({ user, bookings: userBookings }) => {
-      const totalSpent = userBookings.reduce(
-        (sum, b) => sum + parseFloat(b.service.price),
-        0
-      );
+      const totalSpent = userBookings.reduce((sum, b) => {
+        const price = Number.parseFloat(b.service?.price ?? "0");
+        return sum + (Number.isFinite(price) ? price : 0);
+      }, 0);
       const visits = userBookings.length;
 
       // Determine tier based on spending
@@ -144,7 +147,7 @@ export function CustomerManagement() {
 
       const lastBooking = userBookings.sort(
         (a, b) =>
-          new Date(b.startTime).getTime() - new Date(a.startTime).getTime()
+          new Date(b.startTime).getTime() - new Date(a.startTime).getTime(),
       )[0];
 
       return {
@@ -164,7 +167,7 @@ export function CustomerManagement() {
         avatar: "/api/placeholder/40/40", // Not in API
         tier,
       };
-    }
+    },
   );
 
   if (loading) {
@@ -207,10 +210,10 @@ export function CustomerManagement() {
 
   const totalCustomers = transformedCustomers.length;
   const activeCustomers = transformedCustomers.filter(
-    (c) => c.status === "active" || c.status === "vip"
+    (c) => c.status === "active" || c.status === "vip",
   ).length;
   const vipCustomers = transformedCustomers.filter(
-    (c) => c.status === "vip"
+    (c) => c.status === "vip",
   ).length;
   const avgSpent =
     transformedCustomers.reduce((sum, c) => sum + c.totalSpent, 0) /
@@ -535,7 +538,7 @@ export function CustomerManagement() {
                   <TableCell>
                     <Badge
                       className={`rounded-full ${getStatusColor(
-                        customer.status
+                        customer.status,
                       )}`}
                       variant="secondary"
                     >

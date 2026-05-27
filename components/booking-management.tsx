@@ -191,7 +191,13 @@ export function BookingManagement() {
   };
 
   const handleViewDetails = (booking: Booking) => {
-    router.push(`/dashboard/bookings/${booking.id}`);
+    const language = localStorage.getItem("pb_language") || "en";
+    const target = `/dashboard/bookings/${booking.id}`;
+    if (language !== "en") {
+      window.location.assign(target);
+      return;
+    }
+    router.push(target);
   };
 
   const filteredBookings = bookings.filter((booking) => {
@@ -249,6 +255,105 @@ export function BookingManagement() {
       hour: "2-digit",
       minute: "2-digit",
     });
+  };
+
+  const normalizeNumber = (value: unknown) => {
+    if (typeof value === "number") {
+      return Number.isFinite(value) ? value : 0;
+    }
+    if (typeof value === "string") {
+      const cleaned = value.replace(/[^0-9.,-]/g, "").replace(/,/g, ".");
+      const parsed = Number.parseFloat(cleaned);
+      return Number.isFinite(parsed) ? parsed : 0;
+    }
+    return 0;
+  };
+
+  const getBookingServices = (booking: Booking) => {
+    const withServices = booking as Booking & {
+      services?: Array<Record<string, unknown>>;
+    };
+    return withServices.services ?? [];
+  };
+
+  const getBookingDuration = (booking: Booking) => {
+    const services = getBookingServices(booking);
+    if (services.length > 0) {
+      const total = services.reduce(
+        (sum, service) => sum + normalizeNumber(service.durationMinutes),
+        0,
+      );
+      return total > 0 ? Math.round(total) : 0;
+    }
+
+    const service = booking.service as unknown as Record<string, unknown>;
+    const rawDuration =
+      service?.durationMinutes ??
+      service?.duration ??
+      service?.durationInMinutes ??
+      service?.duration_minutes ??
+      (booking as unknown as Record<string, unknown>)?.durationMinutes ??
+      (booking as unknown as Record<string, unknown>)?.duration;
+
+    const parsed = normalizeNumber(rawDuration);
+    if (parsed > 0) {
+      return Math.round(parsed);
+    }
+
+    const start = Date.parse(booking.startTime);
+    const end = Date.parse(booking.endTime);
+    if (Number.isFinite(start) && Number.isFinite(end) && end > start) {
+      return Math.round((end - start) / 60000);
+    }
+
+    return 0;
+  };
+
+  const getBookingPrice = (booking: Booking) => {
+    const services = getBookingServices(booking);
+    if (services.length > 0) {
+      return services.reduce(
+        (sum, service) => sum + normalizeNumber(service.price),
+        0,
+      );
+    }
+
+    const service = booking.service as unknown as Record<string, unknown>;
+    const rawPrice =
+      service?.price ??
+      service?.unitPrice ??
+      (booking as unknown as Record<string, unknown>)?.price ??
+      (booking as unknown as Record<string, unknown>)?.totalPrice ??
+      (booking as unknown as Record<string, unknown>)?.totalAmount;
+
+    return normalizeNumber(rawPrice);
+  };
+
+  const getServiceTitle = (booking: Booking) => {
+    const services = getBookingServices(booking);
+    if (services.length > 0) {
+      return services
+        .map((service) => String(service.title ?? ""))
+        .filter((title) => title.trim().length > 0)
+        .join(", ");
+    }
+
+    return booking.service?.title || "Unknown Service";
+  };
+
+  const getStaffLabel = (booking: Booking) => {
+    const withStaffMembers = booking as Booking & {
+      staffMembers?: Array<Record<string, unknown>>;
+    };
+    const members = withStaffMembers.staffMembers ?? [];
+    if (members.length > 0) {
+      return members
+        .map((member) => String(member.name ?? ""))
+        .filter((name) => name.trim().length > 0)
+        .join(", ");
+    }
+
+    return booking.staff?.user?.name || "Not Assigned";
   };
 
   if (loading) {
@@ -479,10 +584,10 @@ export function BookingManagement() {
                     <TableCell>
                       <div>
                         <p className="font-medium">
-                          {booking.service?.title || "Unknown Service"}
+                          {getServiceTitle(booking)}
                         </p>
                         <p className="text-sm text-muted-foreground">
-                          {booking.service?.durationMinutes || 0} min
+                          {getBookingDuration(booking)} min
                         </p>
                       </div>
                     </TableCell>
@@ -501,16 +606,14 @@ export function BookingManagement() {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <span className="text-sm">
-                        {booking.staff?.user?.name || "Not Assigned"}
-                      </span>
+                      <span className="text-sm">{getStaffLabel(booking)}</span>
                     </TableCell>
                     <TableCell>
                       <span className="font-medium">
                         {new Intl.NumberFormat("en-DE", {
                           style: "currency",
                           currency: "EUR",
-                        }).format(parseFloat(booking.service?.price || "0"))}
+                        }).format(getBookingPrice(booking))}
                       </span>
                     </TableCell>
                     <TableCell>

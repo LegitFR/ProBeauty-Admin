@@ -104,13 +104,21 @@ export async function apiRequest<T>(
 
     // Handle error responses
     if (!response.ok) {
+      const errorMessage =
+        data?.message ||
+        data?.error ||
+        (typeof data === "string" && data.trim() ? data : null) ||
+        response.statusText ||
+        "An error occurred";
+
       // Log error details for debugging
       if (process.env.NODE_ENV === "development") {
         console.error("❌ API Error:", {
           status: response.status,
           url,
           method: fetchOptions.method,
-          message: data.message,
+          message: errorMessage,
+          payload: data,
           hasAuth: !!headers["Authorization"],
         });
       }
@@ -137,11 +145,7 @@ export async function apiRequest<T>(
         }
       }
 
-      throw new ApiError(
-        response.status,
-        data.message || "An error occurred",
-        data.errors,
-      );
+      throw new ApiError(response.status, errorMessage, data?.errors);
     }
 
     return data as T;
@@ -149,6 +153,11 @@ export async function apiRequest<T>(
     // Re-throw ApiError as is
     if (error instanceof ApiError) {
       throw error;
+    }
+
+    // Ignore aborted requests (navigation/unmount)
+    if (error?.name === "AbortError") {
+      throw new ApiError(0, "Request aborted");
     }
 
     // Handle network errors

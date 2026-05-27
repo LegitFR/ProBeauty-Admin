@@ -42,7 +42,29 @@ export default function BookingDetailsPage() {
       setLoading(true);
       setError(null);
       const response = await BookingAPI.getBookingById(bookingId);
-      setBooking(response.data);
+      const raw = response.data as Booking & {
+        booking?: Booking;
+        services?: Array<Record<string, unknown>>;
+        staffMembers?: Array<Record<string, unknown>>;
+      };
+      if (raw.booking) {
+        const normalized = {
+          ...raw.booking,
+          services: raw.services ?? (raw.booking as typeof raw).services,
+          staffMembers:
+            raw.staffMembers ?? (raw.booking as typeof raw).staffMembers,
+        } as Booking;
+        setBooking(normalized);
+      } else if (raw.services || raw.staffMembers) {
+        const normalized = {
+          ...raw,
+          services: raw.services ?? (raw as typeof raw).services,
+          staffMembers: raw.staffMembers ?? (raw as typeof raw).staffMembers,
+        } as Booking;
+        setBooking(normalized);
+      } else {
+        setBooking(raw);
+      }
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.message);
@@ -55,6 +77,77 @@ export default function BookingDetailsPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const normalizeNumber = (value: unknown) => {
+    if (typeof value === "number") {
+      return Number.isFinite(value) ? value : 0;
+    }
+    if (typeof value === "string") {
+      const cleaned = value.replace(/[^0-9.,-]/g, "").replace(/,/g, ".");
+      const parsed = Number.parseFloat(cleaned);
+      return Number.isFinite(parsed) ? parsed : 0;
+    }
+    return 0;
+  };
+
+  const getBookingServices = (current: Booking) => {
+    const withServices = current as Booking & {
+      services?: Array<Record<string, unknown>>;
+    };
+    return withServices.services ?? [];
+  };
+
+  const getServiceTitle = (current: Booking) => {
+    const services = getBookingServices(current);
+    if (services.length > 0) {
+      return services
+        .map((service) => String(service.title ?? ""))
+        .filter((title) => title.trim().length > 0)
+        .join(", ");
+    }
+
+    return current.service?.title || "Unknown Service";
+  };
+
+  const getTotalDuration = (current: Booking) => {
+    const services = getBookingServices(current);
+    if (services.length > 0) {
+      const total = services.reduce(
+        (sum, service) => sum + normalizeNumber(service.durationMinutes),
+        0,
+      );
+      return total > 0 ? Math.round(total) : 0;
+    }
+
+    return current.service?.durationMinutes || 0;
+  };
+
+  const getTotalPrice = (current: Booking) => {
+    const services = getBookingServices(current);
+    if (services.length > 0) {
+      return services.reduce(
+        (sum, service) => sum + normalizeNumber(service.price),
+        0,
+      );
+    }
+
+    return normalizeNumber(current.service?.price ?? 0);
+  };
+
+  const getStaffLabel = (current: Booking) => {
+    const withStaffMembers = current as Booking & {
+      staffMembers?: Array<Record<string, unknown>>;
+    };
+    const members = withStaffMembers.staffMembers ?? [];
+    if (members.length > 0) {
+      return members
+        .map((member) => String(member.name ?? ""))
+        .filter((name) => name.trim().length > 0)
+        .join(", ");
+    }
+
+    return current.staff?.user?.name || "Not Assigned";
   };
 
   const getStatusBadge = (status: string) => {
@@ -86,6 +179,13 @@ export default function BookingDetailsPage() {
           <Badge variant="secondary">
             <AlertCircle className="mr-1 h-3 w-3" />
             Pending
+          </Badge>
+        );
+      case "PAYMENT_PENDING":
+        return (
+          <Badge variant="secondary">
+            <AlertCircle className="mr-1 h-3 w-3" />
+            Payment Pending
           </Badge>
         );
     }
@@ -249,7 +349,7 @@ export default function BookingDetailsPage() {
             <CardContent className="space-y-4">
               <div>
                 <h3 className="font-semibold text-lg mb-2">
-                  {booking.service?.title || "Unknown Service"}
+                  {getServiceTitle(booking)}
                 </h3>
                 {booking.service?.description && (
                   <p className="text-sm text-muted-foreground">
@@ -262,17 +362,25 @@ export default function BookingDetailsPage() {
                 <div>
                   <p className="text-sm text-muted-foreground">Duration</p>
                   <p className="font-medium">
-                    {booking.service?.durationMinutes || 0} minutes
+                    {getTotalDuration(booking)} minutes
                   </p>
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Price</p>
                   <p className="font-medium text-lg flex items-center gap-1">
                     <DollarSign className="h-4 w-4" />
-                    {booking.service?.price || 0}
+                    {getTotalPrice(booking)}
                   </p>
                 </div>
               </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Assigned Staff</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm">{getStaffLabel(booking)}</p>
             </CardContent>
           </Card>
         </div>
@@ -329,7 +437,7 @@ export default function BookingDetailsPage() {
                 <span className="font-medium">Total Amount</span>
                 <span className="text-xl font-bold text-primary flex items-center gap-1">
                   <DollarSign className="h-5 w-5" />
-                  {booking.service?.price || 0}
+                  {getTotalPrice(booking)}
                 </span>
               </div>
             </CardContent>
