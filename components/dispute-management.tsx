@@ -138,7 +138,7 @@ export function DisputeManagement() {
       ticketNumber: "TK-2024-00341",
       customerName: "Sarah Johnson",
       customerEmail: "sarah.j@email.com",
-      customerPhone: "+1 (555) 123-4567",
+      customerPhone: "+351912345678",
       subject: "Unsatisfactory facial treatment results",
       description:
         "The premium facial treatment did not meet expectations. Skin appeared irritated after the session and no visible improvement was noticed. Requesting partial refund.",
@@ -189,7 +189,7 @@ export function DisputeManagement() {
       ticketNumber: "TK-2024-00342",
       customerName: "Michael Chen",
       customerEmail: "m.chen@email.com",
-      customerPhone: "+1 (555) 234-5678",
+      customerPhone: "+351923456789",
       subject: "Incorrect billing for canceled appointment",
       description:
         "I was charged $85 for an appointment that was canceled 48 hours in advance according to the cancellation policy. The charge should be reversed.",
@@ -231,7 +231,7 @@ export function DisputeManagement() {
       ticketNumber: "TK-2024-00343",
       customerName: "Emma Williams",
       customerEmail: "emma.w@email.com",
-      customerPhone: "+1 (555) 345-6789",
+      customerPhone: "+351934567890",
       subject: "Unprofessional staff behavior during appointment",
       description:
         "The stylist was rude and dismissive during my appointment. Made inappropriate comments about my hair and overall unprofessional conduct.",
@@ -277,7 +277,7 @@ export function DisputeManagement() {
       ticketNumber: "TK-2024-00344",
       customerName: "David Brown",
       customerEmail: "d.brown@email.com",
-      customerPhone: "+1 (555) 456-7890",
+      customerPhone: "+351945678901",
       subject: "Facility cleanliness concerns",
       description:
         "The facility appeared unclean during my visit. Equipment was not properly sanitized and overall hygiene standards were below expectations.",
@@ -309,7 +309,7 @@ export function DisputeManagement() {
       ticketNumber: "TK-2024-00340",
       customerName: "Jennifer Davis",
       customerEmail: "j.davis@email.com",
-      customerPhone: "+1 (555) 567-8901",
+      customerPhone: "+351956789012",
       subject: "Color treatment damaged hair",
       description:
         "The color treatment severely damaged my hair. It became brittle and started breaking. I need compensation for repair treatments.",

@@ -231,12 +231,11 @@ export default function EditSalonPage() {
                   type="tel"
                   value={formData.phone}
                   onChange={handleInputChange}
-                  placeholder="9876543210"
-                  maxLength={10}
-                  pattern="[6-9][0-9]{9}"
+                  placeholder="+351912345678"
+                  maxLength={16}
                 />
                 <p className="text-xs text-muted-foreground">
-                  10-digit Indian mobile number
+                  International mobile number (starting with +)
                 </p>
               </div>
 

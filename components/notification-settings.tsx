@@ -779,7 +779,7 @@ export function NotificationSettings() {
                       <Label>Phone Number</Label>
                       <Input
                         type="tel"
-                        placeholder="+1 (555) 123-4567"
+                        placeholder="+351912345678"
                         className="bg-background"
                       />
                     </div>

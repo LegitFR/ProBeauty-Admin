@@ -48,19 +48,25 @@ export default function AuthPage() {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
 
-    // Special handling for phone number - only allow digits
+    // Special handling for phone number - allow digits and '+'
     if (name === "phone") {
-      // Remove any non-digit characters
-      const digitsOnly = value.replace(/\D/g, "");
-      setFormData({ ...formData, [name]: digitsOnly });
+      // Allow only digits and a single leading '+'
+      let phoneValue = value.replace(/[^\d+]/g, "").replace(/(?!^)\+/g, "");
+      
+      // Auto-prepend '+' if the user starts typing numbers without it
+      if (phoneValue.length > 0 && !phoneValue.startsWith('+')) {
+        phoneValue = '+' + phoneValue.replace(/\+/g, '');
+      }
+
+      setFormData({ ...formData, [name]: phoneValue });
     } else {
       setFormData({ ...formData, [name]: value });
     }
   };
 
   const validatePhone = (phone: string): boolean => {
-    // Indian phone format: 10 digits starting with 6, 7, 8, or 9
-    const phoneRegex = /^[6-9]\d{9}$/;
+    // International phone format: starting with '+' followed by 7 to 15 digits
+    const phoneRegex = /^\+\d{7,15}$/;
     return phoneRegex.test(phone);
   };
 
@@ -78,7 +84,7 @@ export default function AuthPage() {
         // Validate phone number before signup
         if (!validatePhone(formData.phone)) {
           toast.error(
-            "Invalid phone number. Please enter a 10-digit Indian mobile number starting with 6, 7, 8, or 9",
+            "Invalid phone number. Please enter a valid international mobile number starting with '+'",
             { duration: 5000 },
           );
           setIsLoading(false);
@@ -299,14 +305,13 @@ export default function AuthPage() {
                   required={!isLogin}
                   value={formData.phone}
                   onChange={handleChange}
-                  maxLength={10}
-                  pattern="[6-9][0-9]{9}"
+                  maxLength={16}
                   className="!pl-12 sm:!pl-14 h-11 sm:h-12 text-sm sm:text-base bg-white dark:bg-gray-900 border-gray-300 dark:border-gray-700 text-gray-900 dark:text-[#1e1e1e] placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:border-[#FF6A00] focus:ring-[#FF6A00] dark:focus:border-[#FF6A00] dark:focus:ring-[#FF6A00] rounded-xl"
-                  placeholder="9876543210"
+                  placeholder="+351912345678"
                 />
               </div>
               <p className="text-xs sm:text-sm text-muted-foreground">
-                Enter 10-digit Indian mobile number (starting with 6-9)
+                Enter international mobile number (starting with +)
               </p>
             </div>
           )}

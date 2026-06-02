@@ -78,7 +78,7 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
     id: "admin-001",
     name: "ProBeauty Admin",
     email: "admin@probeauty.com",
-    phone: "+1 (555) 123-4567",
+    phone: "+351912345678",
     avatar: "/api/placeholder/128/128",
     role: "Super Admin",
     department: "Operations",
