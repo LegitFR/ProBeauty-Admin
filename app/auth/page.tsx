@@ -395,24 +395,7 @@ export default function AuthPage() {
           </Button>
         </form>
 
-        <div className="mt-6 sm:mt-8 text-center">
-          <button
-            onClick={() => setIsLogin(!isLogin)}
-            className="text-sm sm:text-base text-[#FF6A00] hover:text-[#E55A00] dark:text-[#FF6A00] dark:hover:text-[#FFA366] font-medium transition-colors"
-          >
-            {isLogin ? (
-              <>
-                Don't have an account?{" "}
-                <span className="underline">Create admin account</span>
-              </>
-            ) : (
-              <>
-                Already have an account?{" "}
-                <span className="underline">Sign in</span>
-              </>
-            )}
-          </button>
-        </div>
+
 
         {/* Security badge */}
         <div className="mt-6 flex items-center justify-center space-x-2 text-gray-500 dark:text-gray-400 text-xs">
