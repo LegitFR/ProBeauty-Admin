@@ -24,6 +24,7 @@ export default function AuthPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showOtpVerification, setShowOtpVerification] = useState(false);
   const [otp, setOtp] = useState("");
+  const [lang, setLang] = useState("en");
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -42,6 +43,18 @@ export default function AuthPage() {
         duration: 5000,
       });
       sessionStorage.removeItem("auth_redirect");
+    }
+
+    // Setup language tracking for manual overrides
+    if (typeof window !== "undefined") {
+      const stored = localStorage.getItem("pb_language") || "en";
+      setLang(stored);
+      const handler = (event: Event) => {
+        const nextLang = (event as CustomEvent<string>).detail;
+        if (nextLang) setLang(nextLang);
+      };
+      window.addEventListener("pb-language-change", handler);
+      return () => window.removeEventListener("pb-language-change", handler);
     }
   }, []);
 
@@ -237,7 +250,11 @@ export default function AuthPage() {
           <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 text-center px-2">
             {isLogin
               ? "Admin portal - Sign in to manage your salon empire"
-              : "Create your admin account to get started"}
+              : lang === "pt" ? (
+                  <span className="notranslate">Crie sua conta de administrador para começar</span>
+                ) : (
+                  "Create your admin account to get started"
+                )}
           </p>
         </div>
 
@@ -311,7 +328,11 @@ export default function AuthPage() {
                 />
               </div>
               <p className="text-xs sm:text-sm text-muted-foreground">
-                Enter international mobile number (starting with +)
+                {lang === "pt" ? (
+                  <span className="notranslate">Insira o número de telemóvel internacional (começando com +)</span>
+                ) : (
+                  "Enter international mobile number (starting with +)"
+                )}
               </p>
             </div>
           )}
@@ -349,15 +370,7 @@ export default function AuthPage() {
             </div>
           </div>
 
-          {!isLogin && (
-            <div className="flex items-start sm:items-center space-x-2 bg-orange-50 dark:bg-orange-950/50 p-3 sm:p-4 rounded-xl border border-orange-200 dark:border-orange-700/50">
-              <Shield className="w-4 h-4 sm:w-5 sm:h-5 text-[#FF6A00] dark:text-[#FF6A00] flex-shrink-0 mt-0.5 sm:mt-0" />
-              <p className="text-xs sm:text-sm text-orange-900 dark:text-orange-200">
-                This account will be registered as an <strong>Admin</strong>{" "}
-                with full access privileges.
-              </p>
-            </div>
-          )}
+
 
           <Button
             type="submit"
