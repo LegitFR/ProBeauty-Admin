@@ -480,7 +480,6 @@ function AdminOrdersDashboard() {
       await updateStatus(orderId, newStatus);
       refetch(); // Refresh the orders list
     } catch (err) {
-      console.error("Failed to update order status");
     }
   };
 

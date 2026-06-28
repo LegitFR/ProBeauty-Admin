@@ -136,7 +136,6 @@ export function DashboardSidebar({
           bookingsRes.pagination?.total || bookingsRes.data.length,
         );
       } catch (error) {
-        console.error("Failed to fetch counts:", error);
       }
     };
 

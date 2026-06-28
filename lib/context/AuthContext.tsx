@@ -21,47 +21,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const accessToken = localStorage.getItem("accessToken");
     const userData = localStorage.getItem("user");
 
-    console.log("🔍 Auth Check:", {
-      hasToken: !!accessToken,
-      hasUserData: !!userData,
-    });
 
     try {
       if (accessToken && userData) {
         const parsedUser = JSON.parse(userData);
-        console.log("👤 User from storage:", parsedUser);
 
         // Only allow admin users
         if (parsedUser.role === "admin") {
-          console.log("✅ Admin user authenticated - setting user state");
           // Set user first, then set loading to false
           // Using setTimeout to ensure React processes the user state update first
           setUser(parsedUser);
           setTimeout(() => {
-            console.log("🏁 Setting isLoading to false");
             setIsLoading(false);
           }, 0);
           return;
         } else {
           // Not an admin, clear storage
-          console.log("❌ User is not admin, clearing storage");
           localStorage.removeItem("accessToken");
           localStorage.removeItem("refreshToken");
           localStorage.removeItem("user");
           toast.error("Access denied. Admin privileges required.");
         }
       } else {
-        console.log("❌ No token or user data found");
       }
     } catch (error) {
-      console.error("Auth check failed:", error);
       localStorage.removeItem("accessToken");
       localStorage.removeItem("refreshToken");
       localStorage.removeItem("user");
     }
 
     // If we get here, user is not authenticated
-    console.log("🏁 Setting isLoading to false (no valid user)");
     setIsLoading(false);
   };
 
@@ -70,13 +59,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setIsLoading(true);
       const response = await authService.login(data);
 
-      console.log("🔑 Login response received:", response);
-      console.log("🔑 Response structure:", {
-        hasAccessToken: !!response.accessToken,
-        hasRefreshToken: !!response.refreshToken,
-        hasUser: !!response.user,
-        userRole: response.user?.role,
-      });
 
       // Check if user is admin
       if (response.user.role !== "admin") {
@@ -85,21 +67,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       // Save to localStorage first
-      console.log("💾 Saving to localStorage...");
       localStorage.setItem("accessToken", response.accessToken);
       localStorage.setItem("refreshToken", response.refreshToken);
       localStorage.setItem("user", JSON.stringify(response.user));
 
       // Verify what was saved
-      console.log("✅ Saved to localStorage:", {
-        accessToken: localStorage.getItem("accessToken"),
-        refreshToken: localStorage.getItem("refreshToken"),
-        user: localStorage.getItem("user"),
-      });
 
       toast.success("Login successful!");
 
-      console.log("🔄 Redirecting to /dashboard...");
       // Use full page reload to ensure AuthContext properly reads from localStorage
       // This prevents race conditions with state updates
       window.location.href = "/dashboard";
@@ -127,11 +102,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const response = await authService.signup(signupData);
 
       // DEV ONLY - TODO: Remove before production deployment
-      console.log("✅ Signup successful! Check the response for OTP details:");
-      console.log("Response:", response);
-      console.log(
-        "Note: Email service not configured - OTP may be in backend logs or response"
-      );
       // END DEV ONLY
 
       toast.success(

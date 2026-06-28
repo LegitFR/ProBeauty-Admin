@@ -68,13 +68,8 @@ class AuthService {
     } catch (error: any) {
       // Check for CORS error
       if (error.message === "Failed to fetch" || error.name === "TypeError") {
-        console.error("❌ Request failed!");
-        console.error("URL:", url);
 
         if (!USE_PROXY) {
-          console.error(
-            "💡 TIP: CORS error detected. Enable proxy in development.",
-          );
         }
 
         throw new Error(
@@ -96,10 +91,6 @@ class AuthService {
     );
 
     // DEV ONLY - TODO: Remove before production deployment
-    console.log(
-      "🔐 OTP SENT - Check console for OTP (email service not configured)",
-    );
-    console.log("📧 Response:", response);
     // END DEV ONLY
 
     return response;

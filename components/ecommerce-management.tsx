@@ -173,7 +173,6 @@ export function ECommerceManagement() {
             salonNamesMap.set(salonId, salonResponse.data.name);
           } catch (err) {
             // If salon fetch fails, keep the ID
-            console.error(`Failed to fetch salon ${salonId}:`, err);
             salonNamesMap.set(salonId, `Salon ID: ${salonId}`);
           }
         }),
@@ -199,16 +198,13 @@ export function ECommerceManagement() {
       setError(null);
       setIsAuthError(false);
       const response = await OfferAPI.getActiveOffers();
-      console.log("Fetched offers:", response);
       setOffers(response.data);
     } catch (err) {
       if (err instanceof ApiError) {
         if (err.status === 401) {
           setIsAuthError(true);
         }
-        console.error("Failed to fetch offers:", err.message);
       } else {
-        console.error("Failed to fetch offers");
       }
     }
   };

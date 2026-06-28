@@ -115,7 +115,6 @@ export default function AuthPage() {
         setShowOtpVerification(true);
       }
     } catch (error) {
-      console.error("Auth error:", error);
     } finally {
       setIsLoading(false);
     }
@@ -133,7 +132,6 @@ export default function AuthPage() {
       setFormData({ name: "", email: "", phone: "", password: "" });
       setOtp("");
     } catch (error) {
-      console.error("OTP verification error:", error);
     } finally {
       setIsLoading(false);
     }

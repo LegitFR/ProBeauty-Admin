@@ -13,22 +13,14 @@ export default function ProtectedRoute({
   const router = useRouter();
 
   useEffect(() => {
-    console.log("🛡️ ProtectedRoute check:", {
-      isLoading,
-      isAuthenticated,
-      userRole: user?.role,
-    });
 
     if (!isLoading) {
       if (!isAuthenticated) {
-        console.log("🔴 Not authenticated, redirecting to /auth");
         router.replace("/auth");
       } else if (user?.role !== "admin") {
         // Extra check: if somehow a non-admin got through, redirect them
-        console.log("🔴 Not admin, redirecting to /auth");
         router.replace("/auth");
       } else {
-        console.log("✅ User is authenticated and is admin");
       }
     }
   }, [isAuthenticated, isLoading, user, router]);

@@ -83,12 +83,6 @@ export async function apiRequest<T>(
 
     // Log request details for debugging
     if (process.env.NODE_ENV === "development") {
-      console.log("🌐 API Request:", {
-        method: fetchOptions.method,
-        url,
-        hasAuth: !!headers["Authorization"],
-        status: response.status,
-      });
     }
 
     // Parse response
@@ -113,30 +107,16 @@ export async function apiRequest<T>(
 
       // Log error details for debugging
       if (process.env.NODE_ENV === "development") {
-        console.error("❌ API Error:", {
-          status: response.status,
-          url,
-          method: fetchOptions.method,
-          message: errorMessage,
-          payload: data,
-          hasAuth: !!headers["Authorization"],
-        });
       }
 
       // Handle 401 Unauthorized - clear token and redirect to login
       // But ONLY if we're not on the auth page (to avoid interfering with login)
       if (response.status === 401) {
-        console.log("🔴 401 Error detected:", {
-          url,
-          pathname: window.location.pathname,
-          hasToken: !!localStorage.getItem("accessToken"),
-        });
 
         if (
           typeof window !== "undefined" &&
           !window.location.pathname.includes("/auth")
         ) {
-          console.log("🔴 Clearing tokens and redirecting to /auth");
           localStorage.removeItem("accessToken");
           localStorage.removeItem("refreshToken");
           localStorage.removeItem("user");
@@ -162,11 +142,6 @@ export async function apiRequest<T>(
 
     // Handle network errors
     if (error.message === "Failed to fetch" || error.name === "TypeError") {
-      console.error("❌ Network request failed!");
-      console.error("URL:", url);
-      console.error(
-        "💡 This might be a network connectivity issue or the backend server is down.",
-      );
 
       throw new ApiError(
         0,

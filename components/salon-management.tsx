@@ -140,7 +140,6 @@ export function SalonManagement() {
         ),
       });
     } catch (err) {
-      console.error("Failed to fetch salon stats:", err);
     }
   };
 
@@ -184,10 +183,8 @@ export function SalonManagement() {
   const fetchOffers = async () => {
     try {
       const response = await OfferAPI.getActiveOffers();
-      console.log("Fetched offers:", response);
       setOffers(response.data);
     } catch (err) {
-      console.error("Failed to fetch offers:", err);
     }
   };
 

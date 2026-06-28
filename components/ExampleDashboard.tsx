@@ -105,7 +105,6 @@ export default function ExampleDashboard() {
         limit: 10,
       });
 
-      console.log("Search results:", results.data);
     } catch (err) {
       if (err instanceof ApiError) {
         alert(`Search failed: ${err.message}`);

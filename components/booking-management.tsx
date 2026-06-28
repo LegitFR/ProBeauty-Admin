@@ -104,7 +104,6 @@ export function BookingManagement() {
         const allBookingsResponse = await BookingAPI.getBookings({});
         setTotalBookingsCount(allBookingsResponse.data.length);
       } catch (err) {
-        console.error("Failed to fetch analytics data:", err);
       }
     };
     fetchAnalyticsData();

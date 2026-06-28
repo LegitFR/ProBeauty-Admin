@@ -124,12 +124,10 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
   const handleSaveProfile = () => {
     // Handle save logic
     setIsEditing(false);
-    console.log("Profile saved:", profile);
   };
 
   const handlePasswordChange = () => {
     // Handle password change logic
-    console.log("Password change requested");
     setPasswordForm({
       currentPassword: "",
       newPassword: "",
