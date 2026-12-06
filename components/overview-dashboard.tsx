@@ -42,6 +42,7 @@ import {
 } from "@/lib/services";
 import type { Salon, Booking } from "@/lib/types/api";
 import type { AdminAnalyticsData } from "@/lib/types/analytics";
+import { summarizeBookingServices } from "@/lib/utils/booking";
 import { AuthErrorMessage } from "./AuthErrorMessage";
 
 interface Activity {
@@ -179,7 +180,7 @@ export function OverviewDashboard() {
 
   // Recent activities from bookings
   const recentActivities = bookings.slice(0, 4).map((booking, index) => {
-    const createdDate = new Date(booking.createdAt);
+    const createdDate = new Date(booking.createdAt ?? booking.startTime);
     const now = new Date();
 
     // Check if date is valid
@@ -206,10 +207,10 @@ export function OverviewDashboard() {
     return {
       id: index,
       type: "booking" as const,
-      description: `New booking at ${booking.salon.name}`,
+      description: `New booking at ${booking.salon?.name ?? "a salon"}`,
       time: timeAgo,
-      status: booking.status.toLowerCase(),
-      amount: formatCurrency(booking.service.price.toString()),
+      status: (booking.status ?? "").toLowerCase(),
+      amount: formatCurrency(summarizeBookingServices(booking).totalPrice),
     };
   });
 

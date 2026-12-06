@@ -113,17 +113,20 @@ export interface Booking {
   id: string;
   userId: string;
   salonId: string;
-  serviceId: string;
+  serviceId?: string;
+  serviceIds?: string[];
   staffId: string;
   startTime: string;
   endTime: string;
   status: BookingStatus;
   user: BookingUser;
   salon: BookingSalon;
-  service: BookingService;
+  /** Legacy single-service shape; current API returns `services`. */
+  service?: BookingService;
+  services?: BookingService[];
   staff: BookingStaff;
-  createdAt: string;
-  updatedAt: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface CreateBookingData {

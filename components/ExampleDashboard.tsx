@@ -14,6 +14,7 @@ import {
   ApiError,
 } from "@/lib/services";
 import type { Salon, Booking, UserProfile, Product } from "@/lib/types/api";
+import { summarizeBookingServices } from "@/lib/utils/booking";
 
 export default function ExampleDashboard() {
   // State management
@@ -213,7 +214,9 @@ export default function ExampleDashboard() {
             >
               <div className="flex justify-between items-start">
                 <div>
-                  <h3 className="font-semibold">{booking.service.title}</h3>
+                  <h3 className="font-semibold">
+                    {summarizeBookingServices(booking).title}
+                  </h3>
                   <p className="text-sm text-gray-600">{booking.salon.name}</p>
                   <p className="text-sm text-gray-500">
                     {new Date(booking.startTime).toLocaleString()}

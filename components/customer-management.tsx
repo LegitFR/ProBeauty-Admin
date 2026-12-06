@@ -48,6 +48,7 @@ import {
 import { BookingAPI } from "@/lib/services";
 import { ApiError } from "@/lib/utils/apiClient";
 import type { Booking as APIBooking } from "@/lib/types/api";
+import { summarizeBookingServices } from "@/lib/utils/booking";
 import { AuthErrorMessage } from "./AuthErrorMessage";
 
 interface Customer {
@@ -128,10 +129,10 @@ export function CustomerManagement() {
   // Transform API users to local format
   const transformedCustomers: Customer[] = Array.from(userMap.values()).map(
     ({ user, bookings: userBookings }) => {
-      const totalSpent = userBookings.reduce((sum, b) => {
-        const price = Number.parseFloat(b.service?.price ?? "0");
-        return sum + (Number.isFinite(price) ? price : 0);
-      }, 0);
+      const totalSpent = userBookings.reduce(
+        (sum, b) => sum + summarizeBookingServices(b).totalPrice,
+        0,
+      );
       const visits = userBookings.length;
 
       // Determine tier based on spending
