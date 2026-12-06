@@ -37,6 +37,54 @@ declare global {
   }
 }
 
+let domPatched = false;
+
+/**
+ * Google Translate replaces text nodes with <font> wrappers, so React later
+ * tries to remove/insert relative to nodes that are no longer children of the
+ * expected parent and throws "removeChild ... not a child of this node".
+ * Make those two DOM calls tolerant of the mismatch instead of crashing.
+ */
+function patchDomForTranslation() {
+  if (domPatched || typeof window === "undefined") {
+    return;
+  }
+  domPatched = true;
+
+  const originalRemoveChild = Node.prototype.removeChild;
+  Node.prototype.removeChild = function <T extends Node>(
+    this: Node,
+    child: T,
+  ): T {
+    if (child.parentNode !== this) {
+      return child;
+    }
+    return originalRemoveChild.call(this, child) as T;
+  };
+
+  const originalInsertBefore = Node.prototype.insertBefore;
+  Node.prototype.insertBefore = function <T extends Node>(
+    this: Node,
+    newNode: T,
+    referenceNode: Node | null,
+  ): T {
+    if (referenceNode && referenceNode.parentNode !== this) {
+      // The reference node was wrapped by the translator; insert before the
+      // wrapper that is actually a direct child of this node.
+      let anchor: Node | null = referenceNode.parentNode;
+      while (anchor && anchor.parentNode !== this) {
+        anchor = anchor.parentNode;
+      }
+      return originalInsertBefore.call(this, newNode, anchor) as T;
+    }
+    return originalInsertBefore.call(this, newNode, referenceNode) as T;
+  };
+}
+
+if (typeof window !== "undefined") {
+  patchDomForTranslation();
+}
+
 interface GoogleTranslateSwitcherProps {
   variant?: "floating" | "inline";
   className?: string;
