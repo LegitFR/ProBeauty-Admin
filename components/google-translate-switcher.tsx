@@ -85,6 +85,43 @@ if (typeof window !== "undefined") {
   patchDomForTranslation();
 }
 
+function getStoredLanguage() {
+  return localStorage.getItem(STORAGE_KEY) || DEFAULT_LANGUAGE;
+}
+
+/** Inject the Google Translate widget once; safe to call repeatedly. */
+function loadGoogleTranslate() {
+  window.googleTranslateElementInit = () => {
+    if (!window.google?.translate?.TranslateElement) {
+      return;
+    }
+
+    const container = ensureTranslateContainer();
+    if (container.getAttribute(INIT_ATTR) !== "true") {
+      new window.google.translate.TranslateElement(
+        {
+          pageLanguage: DEFAULT_LANGUAGE,
+          includedLanguages: LANGUAGES.map((lang) => lang.code).join(","),
+          autoDisplay: false,
+        },
+        ELEMENT_ID,
+      );
+      container.setAttribute(INIT_ATTR, "true");
+    }
+    applyLanguage(getStoredLanguage());
+  };
+
+  ensureTranslateContainer();
+
+  if (!document.getElementById(SCRIPT_ID)) {
+    const script = document.createElement("script");
+    script.id = SCRIPT_ID;
+    script.src =
+      "//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+    document.body.appendChild(script);
+  }
+}
+
 interface GoogleTranslateSwitcherProps {
   variant?: "floating" | "inline";
   className?: string;
@@ -130,40 +167,12 @@ export function GoogleTranslateSwitcher({
   const [language, setLanguage] = useState(DEFAULT_LANGUAGE);
 
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY) || DEFAULT_LANGUAGE;
+    const stored = getStoredLanguage();
     setLanguage(stored);
     setGoogleTranslateCookie(stored);
 
-    window.googleTranslateElementInit = () => {
-      if (!window.google?.translate?.TranslateElement) {
-        return;
-      }
-
-      const container = ensureTranslateContainer();
-      if (container.getAttribute(INIT_ATTR) !== "true") {
-        new window.google.translate.TranslateElement(
-          {
-            pageLanguage: DEFAULT_LANGUAGE,
-            includedLanguages: LANGUAGES.map((lang) => lang.code).join(","),
-            autoDisplay: false,
-          },
-          ELEMENT_ID,
-        );
-        container.setAttribute(INIT_ATTR, "true");
-      }
-      applyLanguage(stored);
-    };
-
-    ensureTranslateContainer();
-
-    if (!document.getElementById(SCRIPT_ID)) {
-      const script = document.createElement("script");
-      script.id = SCRIPT_ID;
-      script.src =
-        "//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
-      document.body.appendChild(script);
-    } else if (window.google?.translate?.TranslateElement) {
-      window.googleTranslateElementInit();
+    if (stored !== DEFAULT_LANGUAGE) {
+      loadGoogleTranslate();
     }
   }, []);
 
@@ -198,11 +207,26 @@ export function GoogleTranslateSwitcher({
     const nextLanguage = event.target.value;
     setLanguage(nextLanguage);
     localStorage.setItem(STORAGE_KEY, nextLanguage);
+
+    // Back to the source language: reload to get the untouched page, without
+    // the translate widget.
+    if (nextLanguage === DEFAULT_LANGUAGE) {
+      setGoogleTranslateCookie(nextLanguage);
+      window.location.reload();
+      return;
+    }
+
     applyLanguage(nextLanguage);
+    loadGoogleTranslate();
     window.dispatchEvent(
       new CustomEvent("pb-language-change", { detail: nextLanguage }),
     );
   };
+
+  // The dashboard header has its own inline switcher.
+  if (variant === "floating" && pathname.startsWith("/dashboard")) {
+    return null;
+  }
 
   const containerClassName =
     variant === "inline"

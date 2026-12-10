@@ -22,7 +22,7 @@ import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { cn } from "./ui/utils";
 import { BookingAPI } from "@/lib/services";
-import { TranslatedLink } from "@/components/translated-link";
+import Link from "next/link";
 
 interface SidebarItem {
   id: string;
@@ -200,7 +200,7 @@ export function DashboardSidebar({
               (item.href === "/dashboard" && pathname === "/dashboard");
             const badgeCount = getBadgeCount(item.badgeType);
             return (
-              <TranslatedLink key={item.id} href={item.href}>
+              <Link key={item.id} href={item.href}>
                 <Button
                   variant={isActive ? "default" : "ghost"}
                   className={cn(
@@ -233,7 +233,7 @@ export function DashboardSidebar({
                     </>
                   )}
                 </Button>
-              </TranslatedLink>
+              </Link>
             );
           })}
         </nav>
