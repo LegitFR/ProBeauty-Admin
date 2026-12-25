@@ -15,6 +15,7 @@ const LANGUAGES = [
   { code: "fr", label: "French" },
   { code: "es", label: "Spanish" },
   { code: "pt", label: "Portuguese" },
+  { code: "zh-CN", label: "简体中文" },
 ];
 
 type GoogleTranslateInit = () => void;
@@ -244,6 +245,8 @@ export function GoogleTranslateSwitcher({
     <div className={containerClassName}>
       <span className={labelClassName}>Language</span>
       <select
+        translate="no"
+        aria-label={language === "zh-CN" ? "选择语言" : "Language"}
         className="h-8 rounded-md border bg-background px-2 text-xs font-medium focus:outline-none"
         value={language}
         onChange={handleChange}
